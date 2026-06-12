@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Penjualan Toko TopYA</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0F172A;
+      color: #E2E8F0;
+      min-height: 100vh;
+      padding: 32px 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #38BDF8;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      color: #F8FAFC;
+      line-height: 1.2;
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #94A3B8;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1E293B;
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid #334155;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, #38BDF8);
+      border-radius: 16px 16px 0 0;
+    }
+
+    .card:nth-child(1) { --accent: #38BDF8; }
+    .card:nth-child(2) { --accent: #34D399; }
+    .card:nth-child(3) { --accent: #A78BFA; }
+
+    .card h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #94A3B8;
+      margin-bottom: 18px;
+    }
+
+    canvas {
+      max-height: 240px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 0.75rem;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="eyebrow">Web Visualization · Praktikum 2026</div>
+    <h1>Dashboard Penjualan Toko TopYA</h1>
+    <p>Data periode Januari – Juni 2026</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Penjualan Bulanan</h3>
+      <canvas id="barChart"></canvas>
+    </div>
+    <div class="card">
+      <h3>Tren Pengunjung</h3>
+      <canvas id="lineChart"></canvas>
+    </div>
+    <div class="card">
+      <h3>Kategori Produk</h3>
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+
+  <footer>Dibuat untuk tugas Praktikum Web Visualization · Fakultas Informatika</footer>
+
+  <script>
+    const bulan      = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+    const penjualan  = [95, 143, 117, 188, 162, 215];   // juta rupiah
+    const pengunjung = [640, 980, 820, 1320, 1050, 1540];
+
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+    const gridColor = 'rgba(148,163,184,0.1)';
+
+    // ── 1. BAR CHART ────────────────────────────────────────────────────────
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: bulan,
+        datasets: [{
+          label: 'Penjualan (juta Rp)',
+          data: penjualan,
+          backgroundColor: '#38BDF8',
+          borderRadius: 6,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title:  { display: true, text: 'Total Penjualan per Bulan', color: '#CBD5E1', font: { size: 13 } },
+          legend: { display: false }
+        },
+        scales: {
+          x: { grid: { color: gridColor } },
+          y: { grid: { color: gridColor }, beginAtZero: true }
+        }
+      }
+    });
+
+    // ── 2. LINE CHART ───────────────────────────────────────────────────────
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: bulan,
+        datasets: [{
+          label: 'Pengunjung',
+          data: pengunjung,
+          borderColor: '#34D399',
+          backgroundColor: 'rgba(52,211,153,0.12)',
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#34D399',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title:  { display: true, text: 'Jumlah Pengunjung Unik per Bulan', color: '#CBD5E1', font: { size: 13 } },
+          legend: { display: false }
+        },
+        scales: {
+          x: { grid: { color: gridColor } },
+          y: { grid: { color: gridColor }, beginAtZero: true }
+        }
+      }
+    });
+
+    // ── 3. PIE CHART ────────────────────────────────────────────────────────
+    new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: {
+        labels: ['Elektronik', 'Fashion', 'Makanan', 'Lainnya'],
+        datasets: [{
+          data: [40, 25, 20, 15],
+          backgroundColor: ['#38BDF8', '#F59E0B', '#34D399', '#A78BFA'],
+          borderColor: '#1E293B',
+          borderWidth: 3,
+          hoverOffset: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title: { display: true, text: 'Distribusi Kategori Produk (%)', color: '#CBD5E1', font: { size: 13 } },
+          legend: {
+            position: 'bottom',
+            labels: { padding: 16, boxWidth: 12 }
+          }
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
